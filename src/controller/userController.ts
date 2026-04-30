@@ -33,9 +33,9 @@ export const createUser = async (req: Request, res: Response) => {
   }
 };
 
-export const getUser = async (req: Request, res: Response) => {
+export const getAllUser = async (req: Request, res: Response) => {
   try {
-    const result = await userService.getUser();
+    const result = await userService.getAllUser();
 
     return res.status(200).json({
       message: "User ditemukan",

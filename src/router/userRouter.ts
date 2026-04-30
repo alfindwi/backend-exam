@@ -4,7 +4,7 @@ import multer from "multer";
 
 export const userRouter = Router();
 
-userRouter.get("/", userController.getUser);
+userRouter.get("/", userController.getAllUser);
 userRouter.post("/create", userController.createUser);
 userRouter.get("/:id", userController.getById);
 userRouter.put("/update/:id", userController.updateUser);

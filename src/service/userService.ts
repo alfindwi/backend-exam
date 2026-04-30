@@ -1,14 +1,12 @@
 import { Prisma } from "@prisma/client";
-import { createUserDTO, updateUserDTO } from "../dto/userDto";
-import { prisma } from "../libs/prisma";
 import bcrypt from "bcrypt";
 import * as XLSX from "xlsx";
-import {
-  updateUserSchema,
-  userImportSchema,
-  UserSchema,
-} from "../schemas/userSchema";
 import z from "zod";
+import { createUserDTO, updateUserDTO } from "../dto/userDto";
+import { prisma } from "../libs/prisma";
+import {
+  UserSchema
+} from "../schemas/userSchema";
 
 export const createUser = async (data: createUserDTO) => {
   const hashedPassword = await bcrypt.hash(data.password, 10);
@@ -60,7 +58,7 @@ export const getUserById = async (id: string) => {
   }
 };
 
-export const getUser = async () => {
+export const getAllUser = async () => {
   try {
     const user = await prisma.user.findMany({
       select: {
@@ -75,7 +73,7 @@ export const getUser = async () => {
   } catch (error: any) {
     throw error;
   }
-}
+};
 
 export const updateUser = async (id: string, data: updateUserDTO) => {
   try {
@@ -142,7 +140,9 @@ export const importByExcel = async (file: Buffer) => {
     throw new Error("FILE_EMPTY");
   }
 
-  const validUser: userImportSchema[] = [];
+  type UserImport = z.infer<typeof UserSchema>;
+
+  const validUser: UserImport[] = [];
   const errors: any[] = [];
 
   rawData.forEach((row, index) => {
@@ -152,7 +152,7 @@ export const importByExcel = async (file: Buffer) => {
       errors.push({
         row: index + 2,
         issues: result.error.issues.map((e) => ({
-          field: e.path[0],
+          field: e.path?.[0] ? String(e.path[0]) : "unknown",
           message: e.message,
         })),
       });
