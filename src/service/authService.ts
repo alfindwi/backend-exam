@@ -35,15 +35,15 @@ export const login = async (data: LoginDto) => {
     });
 
     return { token };
-  } catch (error : any) {
+  } catch (error: any) {
     throw new Error(error.message);
   }
 };
 
 export const register = async (data: RegisterDto) => {
-  const hashedPassword = await bcrypt.hash(data.password, 10);
-
   try {
+    const hashedPassword = await bcrypt.hash(data.password, 10);
+
     const user = await prisma.user.create({
       data: {
         nis: data.nis,
@@ -55,7 +55,6 @@ export const register = async (data: RegisterDto) => {
         id: true,
         nis: true,
         name: true,
-        classId: true,
         role: true,
       },
     });

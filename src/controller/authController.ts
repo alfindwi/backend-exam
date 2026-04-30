@@ -1,4 +1,5 @@
-import { registerSchema } from "../schemas/authSchema";
+import { ZodError } from "zod";
+import { loginSchema, registerSchema } from "../schemas/authSchema";
 import * as authService from "../service/authService";
 import type { Request, Response } from "express";
 
@@ -11,6 +12,14 @@ export const login = async (req: Request, res: Response) => {
       token: result.token,
     });
   } catch (error: any) {
+    if (error instanceof ZodError) {
+      return res.status(400).json({
+        errors: error.issues.map((err) => ({
+          message: err.message,
+        })),
+      });
+    }
+
     if (error.message === "INVALID_CREDENTIALS") {
       return res.status(401).json({
         message: "NIS atau password salah",
@@ -38,21 +47,24 @@ export const register = async (req: Request, res: Response) => {
       message: "Register berhasil",
       data: result,
     });
-  } catch (error: any) {
-    if (error.name === "ZodError") {
+  } catch (error) {
+    if (error instanceof ZodError) {
       return res.status(400).json({
-        message: "Validation error",
-        errors: error.errors,
+        errors: error.issues.map((err) => ({
+          message: err.message,
+        })),
       });
     }
 
-    if (error.message === "NIS sudah terdaftar") {
+    if (error instanceof Error && error.message === "NIS_ALREADY_EXISTS") {
       return res.status(400).json({
-        message: "NIS sudah terdaftar",
+        message: "Nis Sudah Terdaftar",
       });
     }
 
-    res.status(500).json({
+    console.log(error);
+
+    return res.status(500).json({
       message: "Internal server error",
     });
   }
